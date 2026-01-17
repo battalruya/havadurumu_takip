@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Hava Durumu Uygulaması</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h3>Hava Durumu Uygulaması</h3>
+    <input type="text" id="sehir" placeholder="Şehir giriniz">
+    <button onclick="havaDurumuApiGetir()">Getir</button>
+    <button onclick="temaDegistir()">Tema Değiştir</button>
+
+    <div id="sonuc"></div>
+    <div id="harita"></div>
+
+    <script>
+        let resimliTema = true;
+
+        function havaDurumuApiGetir() {
+            const sehir = document.getElementById("sehir").value.trim();
+
+            if (!sehir) {
+                alert("Lütfen bir şehir giriniz.");
+                return;
+            }
+
+            const apiKey = "66a8f6a2cd4bb3b72324188e386253c6";
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(sehir)}&appid=${apiKey}&lang=tr&units=metric`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const sonuc = document.getElementById("sonuc");
+                    const haritaDiv = document.getElementById("harita");
+
+                    if (data.cod === 200) {
+                        sonuc.innerHTML = `
+                            <h3>${data.name}, ${data.sys.country}</h3>
+                            <p><strong>Durum:</strong> ${data.weather[0].description}</p>
+                            <p><strong>Sıcaklık:</strong> ${data.main.temp} °C</p>
+                            <p><strong>Nem:</strong> ${data.main.humidity}%</p>
+                            <p><strong>Rüzgar:</strong> ${data.wind.speed} m/s</p>
+                        `;
+
+                        const lat = data.coord.lat;
+                        const lon = data.coord.lon;
+                        haritaDiv.innerHTML = `
+                            <p><strong>Harita:</strong> ${data.name}</p>
+                            <iframe src="https://maps.google.com/maps?q=${lat},${lon}&output=embed"></iframe>
+                        `;
+                    } else {
+                        sonuc.innerHTML = "<p>Şehir bulunamadı. Lütfen doğru yazın.</p>";
+                        haritaDiv.innerHTML = "";
+                    }
+                })
+                .catch(err => {
+                    document.getElementById("sonuc").innerHTML = "<p>Veri alınırken hata oluştu.</p>";
+                    document.getElementById("harita").innerHTML = "";
+                    console.error(err);
+                });
+        }
+
+        function temaDegistir() {
+            if (resimliTema) {
+                document.body.style.backgroundImage = "none";
+                document.body.style.backgroundColor = "lightblue";
+            } else {
+                document.body.style.backgroundImage = "url('https://images.pexels.com/photos/29649889/pexels-photo-29649889.jpeg')";
+                document.body.style.backgroundColor = "transparent";
+            }
+            resimliTema = !resimliTema;
+        }
+
+
+        document.getElementById("sehir").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        havaDurumuApiGetir();
+    }
+});
+    </script>
+
+</body>
+</html>
